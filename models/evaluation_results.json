@@ -1,0 +1,7 @@
+{
+    "model": "TF-IDF + OneVsRest Logistic Regression",
+    "micro_f1": 0.5106,
+    "macro_f1": 0.4449,
+    "number_of_emotions": 28,
+    "threshold": 0.6
+}

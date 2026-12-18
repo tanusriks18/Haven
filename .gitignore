@@ -4,9 +4,11 @@
 # Datasets (large, re-downloadable raw data and generated files)
 datasets/
 
-# Trained model files
+# Trained model files (include the active classifier for cloud deployment)
 models/*
 !models/.gitkeep
+!models/emotion_classifier.pkl
+!models/evaluation_results.json
 
 # Python
 __pycache__/

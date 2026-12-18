@@ -1,5 +1,7 @@
 pandas
 numpy
-scikit-learn
-streamlit
+scikit-learn==1.10.0
+joblib==1.6.0
+streamlit>=1.40.0
 python-dotenv
+google-genai>=3.0.0
