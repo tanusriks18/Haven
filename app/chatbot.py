@@ -2,6 +2,8 @@
 from prompts import get_mode_prompt
 from llm_provider import llm_provider
 from emotion_model import emotion_classifier
+from safety import safety_handler
+
 
 class HavenChatbot:
 
@@ -15,24 +17,34 @@ class HavenChatbot:
         if not message:
             raise ValueError("Message cannot be empty.")
 
-        # Step 1: Validate the selected mode
+        # Validate mode and retrieve instructions
         system_prompt = get_mode_prompt(mode)
 
-        # Step 2: Detect emotions
-        emotions = emotion_classifier.predict(message)
+        # Check safety before normal processing
+        safety_result = safety_handler.check_message(message)
 
-        # Step 3: Get the existing conversation history
-        history = self.conversation_history.copy()
+        if safety_result["requires_support"]:
+            response = safety_result["message"]
 
-        # Step 4: Generate the assistant response
-        response = llm_provider.generate_response(
-            message=message,
-            mode=mode,
-            history=history,
-            emotions=emotions
-        )
+            emotions = []
 
-        # Step 5: Save the conversation
+        else:
+            # Detect emotions
+            emotions = emotion_classifier.predict(message)
+
+            # Preserve previous conversation
+            history = self.conversation_history.copy()
+
+            # Generate response
+            response = llm_provider.generate_response(
+                message=message,
+                mode=mode,
+                history=history,
+                system_prompt=system_prompt,
+                emotions=emotions
+            )
+
+        # Save both messages in the same history
         self.conversation_history.append({
             "role": "user",
             "content": message
@@ -46,7 +58,8 @@ class HavenChatbot:
         return {
             "response": response,
             "emotions": emotions,
-            "mode": mode
+            "mode": mode,
+            "safety_triggered": safety_result["requires_support"]
         }
 
     def get_history(self):

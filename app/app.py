@@ -103,51 +103,44 @@ user_message = st.chat_input(
 # PROCESS MESSAGE
 # -----------------------------
 
+
 if user_message:
 
-    # Check safety before normal chatbot processing
-    safety_result = safety_handler.check_message(user_message)
+    try:
 
-    # Display user's message
-    st.session_state.messages.append({
-        "role": "user",
-        "content": user_message
-    })
+        result = st.session_state.haven.send_message(
+            message=user_message,
+            mode=mode
+        )
 
-    with st.chat_message("user"):
-        st.markdown(user_message)
+        response = result["response"]
 
-    # Handle safety concern independently
-    if safety_result["requires_support"]:
+        # Display user message
+        with st.chat_message("user"):
+            st.markdown(user_message)
 
-        response = safety_result["message"]
-
-    else:
-
-        try:
-
-            result = st.session_state.haven.send_message(
-                message=user_message,
-                mode=mode
-            )
-
-            response = result["response"]
-
-        except Exception as error:
-
-            st.error(f"Something went wrong: {error}")
-            response = None
-
-    # Display and save response
-    if response:
-
-        st.session_state.messages.append({
-            "role": "assistant",
-            "content": response
-        })
-
+        # Display assistant response
         with st.chat_message("assistant"):
             st.markdown(response)
+
+        # Update Streamlit history
+        st.session_state.messages = (
+            st.session_state.haven.get_history().copy()
+        )
+
+        # Display emotion predictions for development
+        if result["emotions"] and not result["safety_triggered"]:
+
+            with st.expander("Emotion model output (development)"):
+                for item in result["emotions"]:
+                    st.write(
+                        f'{item["emotion"]}: '
+                        f'{item["confidence"]}'
+                    )
+
+    except Exception as error:
+
+        st.error(f"Something went wrong: {error}")
 
 
 # -----------------------------
