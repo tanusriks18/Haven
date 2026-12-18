@@ -1,0 +1,24 @@
+# Secrets
+.env
+
+# Datasets (large, re-downloadable raw data and generated files)
+datasets/
+
+# Trained model files
+models/*
+!models/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Virtual environment
+.venv/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
